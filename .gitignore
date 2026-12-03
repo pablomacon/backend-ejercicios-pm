@@ -1,4 +1,5 @@
 # Material docente privado: no publicar las claves ni las soluciones.
 /migrations/borrador-ape-*.json
+/migrations/borrador-ape-*.sql
 /tests/ape-revisar-borradores.cjs
 /node_modules/

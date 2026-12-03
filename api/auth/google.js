@@ -57,6 +57,11 @@ export default async function handler(req, res) {
 
     const correo = payload.email;
 
+    // La evaluación requiere una identidad de Google con correo verificado.
+    if (slug === "ape-evaluacion-1mg-2026" && payload.email_verified !== true) {
+      return res.status(403).json({ ok: false, message: "La cuenta debe tener el correo verificado." });
+    }
+
     const sql = neon(process.env.DATABASE_URL);
 
     const resultado = await sql`
