@@ -1,10 +1,14 @@
 import { access, cors } from '../lib/entregas.js';
 import { publico, evaluar } from '../lib/ape.js';
+import evaluacion from '../lib/evaluacion-ape-handler.js';
+import evaluacionDocente from '../lib/evaluacion-ape-docente-handler.js';
 
 const slugs = new Set(['ape-serie-a', 'ape-serie-b']);
 
 export function crearHandler(obtenerAcceso = access) {
  return async function handler(req, res) {
+  if (req.body?.tipoEvaluacion === 'estudiante') return evaluacion(req, res);
+  if (req.body?.tipoEvaluacion === 'docente') return evaluacionDocente(req, res);
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, message: 'Método no permitido.' });

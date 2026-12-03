@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validarRespuestas, resumen, nota } from '../lib/evaluacion-ape.js';
-import { crearHandlerEvaluacion } from '../api/evaluacion-ape.js';
-import { crearHandlerDocente } from '../api/docente/evaluacion-ape.js';
+import { crearHandlerEvaluacion } from '../lib/evaluacion-ape-handler.js';
+import { crearHandlerDocente } from '../lib/evaluacion-ape-docente-handler.js';
+import ape from '../api/ape.js';
 
 const respuesta = () => ({ setHeader() {}, status(n) { this.statusCode = n; return this; }, json(x) { this.body = x; return this; }, end() { return this; } });
 const req = body => ({ method: 'POST', headers: {}, body });
 const pruebas = () => Array.from({ length: 3 }, () => ({ entrada: '1\n2', salida: '3', caso: 'borde' }));
+test('la ruta compartida rechaza sesiones ausentes para estudiante y docente', async () => {
+  for (const tipoEvaluacion of ['estudiante', 'docente']) { const res = respuesta(); await ape(req({ tipoEvaluacion, accion: 'iniciar' }), res); assert.equal(res.statusCode, 401); }
+});
 test('valida datos y conserva exactamente los saltos de línea', () => {
   const x = { E01: 0, E06: { codigo: '\nclass X {\n}\n', pruebas: pruebas() } };
   assert.deepEqual(validarRespuestas(x), x);
